@@ -7,11 +7,10 @@ import DataGrid, {
   SearchPanel,
 } from 'devextreme-react/data-grid';
 import { Button } from 'devextreme-react/button';
-import Popup from 'devextreme-react/popup';
-
 import '../styles/UserProfilesPage.css';
 import {
   loadUserProfiles,
+  saveUserProfiles,
   addUserProfile,
   updateUserProfile,
   deleteUserProfile,
@@ -23,17 +22,9 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
   const [users, setUsers] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [departmentPopupVisible, setDepartmentPopupVisible] = useState(false);
-
   const gridRef = useRef(null);
 
-  const departments = [
-    { id: '1', name: 'IT Department' },
-    { id: '2', name: 'Sales Department' },
-    { id: '3', name: 'HR Department' },
-    { id: '4', name: 'Finance Department' },
-  ];
-
+  // Load users on component mount
   useEffect(() => {
     loadUsers();
   }, []);
@@ -44,100 +35,36 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
       const data = loadUserProfiles();
       setUsers(data);
     } catch (error) {
-      console.error(error);
+      console.error('Error loading users:', error);
       alert('Failed to load user profiles');
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // =========================
-  // INSERT
-  // =========================
-  const handleRowInserting = (e) => {
-    const email = e.data.email?.trim();
-
-    // 1. Check thiếu dữ liệu
-    if (
-      !e.data.username ||
-      !e.data.fullName ||
-      !email ||
-      !e.data.department ||
-      !e.data.position ||
-      !e.data.status
-    ) {
-      alert('Please enter full information!');
-      e.cancel = true;
-      return;
-    }
-
-    // 2. Check định dạng email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegex.test(email)) {
-      alert("Vui lòng nhập đúng định dạng email!");
-      e.cancel = true;
-      return;
-    }
-    const isUsernameDuplicate = users.some(
-      (u) => u.username?.toLowerCase() === username?.toLowerCase()
-    );
-
-    if (isUsernameDuplicate) {
-      alert("Username đã tồn tại!");
-      return (e.cancel = true);
-    }
-    // 3. OK → insert
-    addUserProfile(e.data);
+  // Handle row inserted (new user added)
+  const handleRowInserted = (e) => {
+    const newUser = addUserProfile(e.data);
+    // Reload to sync with localStorage
     loadUsers();
   };
 
-  // =========================
-  // UPDATE (FIXED FULL)
-  // =========================
+  // Handle row updated (user edited)
   const handleRowUpdated = (e) => {
-    const newUsername = e.data.username?.trim();
-    const newPhone = e.data.phone?.trim();
-    const newEmail = e.data.email?.trim();
-
-    const isDuplicate = users.some((u) => {
-      if (u.id === e.key) return false;
-
-      return (
-        u.username?.toLowerCase() === newUsername?.toLowerCase() ||
-        u.phone === newPhone ||
-        u.email?.toLowerCase() === newEmail?.toLowerCase()
-      );
-    });
-
-    // ❌ nếu trùng → chặn update + rollback UI
-    if (isDuplicate) {
-      alert('Username / Phone / Email already exists!');
-
-      e.cancel = true;
-
-      // rollback grid về dữ liệu cũ (KHÔNG reload page)
-      gridRef.current?.instance?.cancelEditData();
-
-      return;
-    }
-
-    // ✔ update bình thường
     updateUserProfile(e.key, e.data);
-
-    // update user hiện tại nếu cần
+    // If the edited user is the currently logged-in user, sync back to parent
     if (currentUser && e.key === currentUser.id && onUserUpdated) {
-      onUserUpdated({ ...currentUser, ...e.data });
+      const updatedUser = { ...currentUser, ...e.data };
+      onUserUpdated(updatedUser);
     }
-
+    // Reload to sync with localStorage
     loadUsers();
   };
 
-  // =========================
-  // DELETE
-  // =========================
+  // Handle row removed (user deleted)
   const handleRowRemoved = (e) => {
     deleteUserProfile(e.key);
+    // Reload to sync with localStorage
     loadUsers();
   };
 
@@ -147,139 +74,195 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
 
   const handleExport = () => {
     exportUserProfiles();
-    alert('Exported successfully!');
+    alert('User profiles exported successfully!');
   };
 
   const handleImport = () => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json';
-
     input.onchange = async (e) => {
       try {
         const file = e.target.files[0];
         await importUserProfiles(file);
         loadUsers();
-        alert('Imported successfully!');
-      } catch (err) {
-        alert('Import error: ' + err.message);
+        alert('User profiles imported successfully!');
+      } catch (error) {
+        alert('Error importing file: ' + error.message);
       }
     };
-
     input.click();
   };
 
   const handleDeleteSelected = () => {
-    if (!selectedRows.length) return;
-
-    if (window.confirm(`Delete ${selectedRows.length} users?`)) {
-      selectedRows.forEach((id) => deleteUserProfile(id));
+    if (selectedRows.length === 0) {
+      alert('Please select users to delete');
+      return;
+    }
+    if (window.confirm(`Delete ${selectedRows.length} selected user(s)?`)) {
+      selectedRows.forEach(id => deleteUserProfile(id));
       setSelectedRows([]);
       loadUsers();
     }
+  };
+
+  const handleRefresh = () => {
+    loadUsers();
+    alert('User profiles reloaded!');
   };
 
   return (
     <div className="user-profiles-container">
       <div className="profiles-header">
         <h2>User Profiles Management</h2>
-
         <div className="action-buttons">
-          <Button text="Department Popup" icon="search"
-            onClick={() => setDepartmentPopupVisible(true)} />
-
-          <Button icon="refresh" text="Refresh" onClick={loadUsers} />
-          <Button icon="export" text="Export" onClick={handleExport} />
-          <Button icon="upload" text="Import" onClick={handleImport} />
-
+          <Button
+            icon="refresh"
+            text="Refresh"
+            onClick={handleRefresh}
+            className="action-btn"
+          />
+          <Button
+            icon="export"
+            text="Export"
+            onClick={handleExport}
+            className="action-btn"
+          />
+          <Button
+            icon="upload"
+            text="Import"
+            onClick={handleImport}
+            className="action-btn"
+          />
           {selectedRows.length > 0 && (
             <Button
               icon="trash"
-              text={`Delete ${selectedRows.length}`}
+              text={`Delete ${selectedRows.length} Selected`}
               onClick={handleDeleteSelected}
+              className="action-btn delete-btn"
             />
           )}
         </div>
       </div>
 
-      {/* POPUP */}
-      <Popup
-        visible={departmentPopupVisible}
-        onHiding={() => setDepartmentPopupVisible(false)}
-        showTitle={true}
-        title="Department Master"
-        width={600}
-        height={450}
-      >
-        <DataGrid
-          dataSource={departments}
-          keyExpr="id"
-          showBorders={true}
-          onRowDblClick={(e) => {
-            alert(`Selected: ${e.data.name}`);
-            setDepartmentPopupVisible(false);
-          }}
-        >
-          <SearchPanel visible={true} />
-          <Paging defaultPageSize={5} />
-
-          <Column dataField="id" width={80} />
-          <Column dataField="name" />
-        </DataGrid>
-      </Popup>
-
-      {/* MAIN GRID */}
       <div className="grid-container">
         <DataGrid
           ref={gridRef}
           dataSource={users}
           keyExpr="id"
           showBorders={true}
-          height={600}
           rowAlternationEnabled={true}
-          onRowInserting={handleRowInserting}
+          allowColumnReordering={true}
+          allowColumnResizing={true}
+          columnAutoWidth={true}
+          height="600px"
+          onRowInserted={handleRowInserted}
           onRowUpdated={handleRowUpdated}
           onRowRemoved={handleRowRemoved}
           onSelectionChanged={handleSelectionChanged}
         >
-          <Selection mode="multiple" showCheckBoxesMode="always" />
-          <SearchPanel visible={true} />
+          <Selection mode="multiple" showCheckBoxesMode="always" allowSelectAll={true} />
+          
+          <SearchPanel visible={true} placeholder="Search users..." />
+          
           <Paging defaultPageSize={10} />
-
+          
           <Editing
             mode="row"
-            allowAdding={true}
             allowUpdating={true}
             allowDeleting={true}
+            allowAdding={true}
             useIcons={true}
+            confirmDelete={true}
           />
-
-          <Column type="buttons" buttons={['edit', 'delete']} width={100} />
-
-          <Column dataField="id" width={60} />
-          <Column dataField="username" />
-          <Column dataField="fullName" />
-          <Column dataField="email" />
 
           <Column
-            dataField="department"
-            lookup={{
-              dataSource: departments,
-              valueExpr: 'name',
-              displayExpr: 'name',
-            }}
+            type="buttons"
+            width={110}
+            buttons={['edit', 'delete']}
           />
 
-          <Column dataField="position" />
-          <Column dataField="status" />
-          <Column dataField="joinDate" dataType="date" />
-          <Column dataField="phone" />
+          <Column
+            dataField="id"
+            caption="ID"
+            width={60}
+            allowEditing={false}
+            dataType="number"
+          />
+          <Column
+            dataField="username"
+            caption="Username"
+            width={120}
+            dataType="string"
+          />
+          <Column
+            dataField="fullName"
+            caption="Full Name"
+            width={150}
+            dataType="string"
+          />
+          <Column
+            dataField="email"
+            caption="Email"
+            width={180}
+            dataType="string"
+          />
+          <Column
+            dataField="department"
+            caption="Department"
+            width={150}
+            dataType="string"
+            lookup={{
+              dataSource: [
+                { id: 'IT Department', text: 'IT Department' },
+                { id: 'Sales Department', text: 'Sales Department' },
+                { id: 'HR Department', text: 'HR Department' },
+                { id: 'Finance Department', text: 'Finance Department' },
+              ],
+              valueExpr: 'id',
+              displayExpr: 'text',
+            }}
+          />
+          <Column
+            dataField="position"
+            caption="Position"
+            width={150}
+            dataType="string"
+          />
+          <Column
+            dataField="status"
+            caption="Status"
+            width={100}
+            dataType="string"
+            lookup={{
+              dataSource: [
+                { id: 'Active', text: 'Active' },
+                { id: 'Inactive', text: 'Inactive' },
+                { id: 'On Leave', text: 'On Leave' },
+              ],
+              valueExpr: 'id',
+              displayExpr: 'text',
+            }}
+          />
+          <Column
+            dataField="joinDate"
+            caption="Join Date"
+            width={120}
+            dataType="date"
+          />
+          <Column
+            dataField="phone"
+            caption="Phone"
+            width={130}
+            dataType="string"
+          />
         </DataGrid>
       </div>
 
       <div className="profiles-info">
         <p>
-          Total: <b>{users.length}</b> | Selected: <b>{selectedRows.length}</b>
+          Total Users: <strong>{users.length}</strong> | Selected:{' '}
+          <strong>{selectedRows.length}</strong>
         </p>
       </div>
     </div>
