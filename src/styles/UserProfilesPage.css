@@ -112,6 +112,7 @@
 
 .grid-container .dx-searchbox input {
   padding: 8px 12px;
+  padding-left: 34px !important;
   font-size: 14px;
 }
 
