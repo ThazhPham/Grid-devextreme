@@ -55,11 +55,12 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
   // INSERT
   // =========================
   const handleRowInserting = (e) => {
+    const username = e.data.username?.trim();
     const email = e.data.email?.trim();
 
     // 1. Check thiếu dữ liệu
     if (
-      !e.data.username ||
+      !username ||
       !e.data.fullName ||
       !email ||
       !e.data.department ||
@@ -71,24 +72,29 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
       return;
     }
 
-    // 2. Check định dạng email
+    // 2. Check email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
     if (!emailRegex.test(email)) {
-      alert("Vui lòng nhập đúng định dạng email!");
+      alert('Vui lòng nhập đúng định dạng email!');
       e.cancel = true;
       return;
     }
+
+    // 3. Check duplicate username
     const isUsernameDuplicate = users.some(
-      (u) => u.username?.toLowerCase() === username?.toLowerCase()
+      (u) => u.username?.toLowerCase() === username.toLowerCase()
     );
 
     if (isUsernameDuplicate) {
-      alert("Username đã tồn tại!");
-      return (e.cancel = true);
+      alert('Username đã tồn tại!');
+      e.cancel = true;
+      return;
     }
-    // 3. OK → insert
+
+    // 4. Insert
     addUserProfile(e.data);
+
+    // reload
     loadUsers();
   };
 
