@@ -1,0 +1,273 @@
+.user-profiles-container {
+  padding: 20px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+}
+
+.profiles-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.profiles-header h2 {
+  margin: 0;
+  color: #333;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.action-btn {
+  min-width: 100px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #007bff;
+  color: white;
+  border: none;
+}
+
+.action-btn:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.action-btn.delete-btn {
+  background-color: #dc3545;
+}
+
+.action-btn.delete-btn:hover {
+  background-color: #c82333;
+  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.grid-container {
+  background: white;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  overflow: auto;
+}
+
+.grid-container .dx-datagrid {
+  background: white;
+  border: 1px solid #e0e0e0;
+}
+
+.grid-container .dx-datagrid-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+  border-bottom: 2px solid #667eea;
+}
+
+.grid-container .dx-datagrid-header-row .dx-cell {
+  color: white;
+}
+
+.grid-container .dx-datagrid-rowsview .dx-row {
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.2s ease;
+}
+
+.grid-container .dx-datagrid-rowsview .dx-row:hover {
+  background-color: #f8f9fa;
+}
+
+.grid-container .dx-datagrid-rowsview .dx-row.dx-selection {
+  background-color: #e3f2fd;
+}
+
+.grid-container .dx-row.dx-edit-row {
+  background-color: #fff8e1;
+}
+
+.grid-container .dx-datagrid-edit-form {
+  background: #f9f9f9;
+}
+
+/* Search Panel Styling */
+.grid-container .dx-searchbox {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.grid-container .dx-searchbox input {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+/* Paging Controls */
+.grid-container .dx-pager {
+  background: #f5f5f5;
+  padding: 10px;
+  border-top: 1px solid #e0e0e0;
+  border-radius: 0 0 8px 8px;
+}
+
+/* Cell Content */
+.grid-container .dx-cell-content {
+  padding: 10px;
+  font-size: 14px;
+  color: #333;
+}
+
+/* Edit Controls */
+.grid-container .dx-texteditor {
+  width: 100%;
+}
+
+.grid-container .dx-texteditor-input,
+.grid-container .dx-selectbox,
+.grid-container .dx-lookup {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+/* Button Styling in Grid */
+.grid-container .dx-button {
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.grid-container .dx-button-success {
+  background-color: #28a745;
+  border-color: #28a745;
+}
+
+.grid-container .dx-button-default {
+  background-color: #f8f9fa;
+  border-color: #dee2e6;
+}
+
+.grid-container .dx-button-danger {
+  background-color: #dc3545;
+  border-color: #dc3545;
+}
+
+/* Toolbar Styling */
+.grid-container .dx-toolbar {
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 10px;
+  border-radius: 4px 4px 0 0;
+}
+
+.profiles-info {
+  background: white;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: right;
+  font-size: 14px;
+  color: #666;
+}
+
+.profiles-info strong {
+  color: #333;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .profiles-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .action-buttons {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .action-btn {
+    flex: 1 1 auto;
+    min-width: 80px;
+  }
+
+  .grid-container {
+    overflow-x: auto;
+  }
+
+  .profiles-header h2 {
+    font-size: 22px;
+  }
+}
+
+/* Loading State */
+.user-profiles-container.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Status Badge Colors */
+.grid-container .dx-cell-content .status-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-active {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-inactive {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.status-leave {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+/* Focus and Selection */
+.grid-container .dx-datagrid-rowsview .dx-row:focus {
+  outline: 2px solid #667eea;
+  outline-offset: -1px;
+}
+
+/* Scrollbar Styling */
+.grid-container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.grid-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.grid-container::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.grid-container::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
