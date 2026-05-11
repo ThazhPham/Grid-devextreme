@@ -97,6 +97,7 @@
 
 .grid-container .dx-row.dx-edit-row {
   background-color: #fff8e1;
+
 }
 
 .grid-container .dx-datagrid-edit-form {
@@ -147,7 +148,16 @@
 /* Button Styling in Grid */
 .grid-container .dx-button {
   border-radius: 4px;
-  font-weight: 500;
+  font-weight: 10;
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  min-width: 4px;
+  padding: -1px 6px 10px;
+  margin-bottom: 7px;
+  font-size: 1px;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .grid-container .dx-button-success {
@@ -156,13 +166,29 @@
 }
 
 .grid-container .dx-button-default {
-  background-color: #f8f9fa;
-  border-color: #dee2e6;
+  background-color: #007bff;
+  border: none;
+  color: #fff;
+  min-width: 100px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 .grid-container .dx-button-danger {
   background-color: #dc3545;
   border-color: #dc3545;
+  color: #fff;
+}
+
+.grid-container .dx-button:hover,
+.grid-container .dx-button-default:hover {
+  background-color: #0056b3;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
 }
 
 /* Toolbar Styling */
