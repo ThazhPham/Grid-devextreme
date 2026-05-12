@@ -1,23 +1,11 @@
 import { useState } from 'react';
 import '../styles/MainPage.css';
 import UserProfilesPage from './UserProfilesPage';
+import DepartmentInfoPage from './DepartmentInfoPage';
+import DepartmentMembersPage from './DepartmentMembersPage';
 
 function MainPage({ user, onLogout, onUserUpdate }) {
-  const [selectedTab, setSelectedTab] = useState('profile');
-
-  // Mock department data
-  const departmentMembers = {
-    'IT Department': [
-      { id: 1, name: 'Nguyễn Văn Trỗi ',position: 'System Administrator', email: 'admin@company.com' },
-      { id: 2, name: 'Lê Văn C', position: 'Developer', email: 'dev@company.com' },
-      { id: 3, name: 'Phạm Thị D', position: 'IT Support', email: 'support@company.com' }
-    ],
-    'Sales Department': [
-      { id: 4, name: 'Trần Thị B', position: 'Sales Executive', email: 'user@company.com' },
-      { id: 5, name: 'Hoàng Văn E', position: 'Sales Manager', email: 'manager@company.com' },
-      { id: 6, name: 'Võ Thị F', position: 'Sales Representative', email: 'rep@company.com' }
-    ]
-  };
+  const [selectedTab, setSelectedTab] = useState('profiles');
 
   const departmentInfo = {
     'IT Department': {
@@ -34,7 +22,6 @@ function MainPage({ user, onLogout, onUserUpdate }) {
     }
   };
 
-  const members = departmentMembers[user.department] || [];
   const deptInfo = departmentInfo[user.department] || {};
 
   return (
@@ -53,7 +40,7 @@ function MainPage({ user, onLogout, onUserUpdate }) {
         <div className="tabs">
           <button
             className={`tab-btn ${selectedTab === 'profile' || selectedTab === 'profiles' ? 'active' : ''}`}
-            onClick={() => setSelectedTab('profile')}
+            onClick={() => setSelectedTab('profiles')}
           >
             User Profile
           </button>
@@ -72,6 +59,7 @@ function MainPage({ user, onLogout, onUserUpdate }) {
         </div>
 
         <div className="tab-content">
+          {/* User Profile */}
           {selectedTab === 'profile' && (
             <div className="profile-section">
               <h2>User Profile</h2>
@@ -116,82 +104,22 @@ function MainPage({ user, onLogout, onUserUpdate }) {
             </div>
           )}
 
-          {/* Department Info Tab */}
+          {/* Department Info */}
           {selectedTab === 'department' && (
-            <div className="department-section">
-              <h2>Department Information</h2>
-              <div className="department-card">
-                <div className="dept-header">
-                  <h3>{user.department}</h3>
-                  <span className="dept-code">Code: {deptInfo.code}</span>
-                </div>
-                <div className="dept-details">
-                  <div className="detail-row">
-                    <span className="label">Description:</span>
-                    <span className="value">{deptInfo.description}</span>
-                  </div>
-                  <div className="detail-row">
-                    <span className="label">Total Headcount:</span>
-                    <span className="value">{deptInfo.headcount} employees</span>
-                  </div>
-                  <div className="detail-row">
-                    <span className="label">Annual Budget:</span>
-                    <span className="value">{deptInfo.budget}</span>
-                  </div>
-                  <div className="detail-row">
-                    <span className="label">Your Position:</span>
-                    <span className="value">{user.position}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <DepartmentInfoPage user={user} deptInfo={deptInfo} />
           )}
 
-          {/* Department Members Tab */}
+          {/* Department Members */}
           {selectedTab === 'members' && (
-            <div className="members-section">
-              <h2>Department Members - {user.department}</h2>
-              <div className="members-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Name</th>
-                      <th>Position</th>
-                      <th>Email</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {members.map((member, index) => (
-                      <tr key={member.id}>
-                        <td>#{String(index + 1).padStart(3, '0')}</td>
-                        <td>
-                          <strong>
-                            {member.name}
-                            {member.id === user.id && <span className="you-badge">(You)</span>}
-                          </strong>
-                        </td>
-                        <td>{member.position}</td>
-                        <td>{member.email}</td>
-                        <td><span className="status active">Active</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <DepartmentMembersPage user={user} />
           )}
 
-          {/* User Profiles Management - sub-view of User Profile */}
-          {selectedTab === 'profiles' && (
+          {/* User Profiles Management */}
+          <div style={{ display: selectedTab === 'profiles' ? 'block' : 'none' }}>
             <div className="profiles-section">
-              <button className="back-to-profile-btn" onClick={() => setSelectedTab('profile')}>
-                ← Back to User Profile
-              </button>
               <UserProfilesPage currentUser={user} onUserUpdated={onUserUpdate} />
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>
