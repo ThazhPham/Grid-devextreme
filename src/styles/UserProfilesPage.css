@@ -71,6 +71,20 @@
   border: 1px solid #e0e0e0;
 }
 
+/* Chỉ viền đỏ đúng phần input */
+.grid-container .dx-invalid .dx-texteditor-input {
+  border: 2px solid red !important;
+  border-radius: 4px;
+  background-color: #fff0f0 !important;
+}
+
+/* bỏ viền đỏ ở wrapper ngoài */
+.grid-container .dx-invalid {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 .grid-container .dx-datagrid-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
