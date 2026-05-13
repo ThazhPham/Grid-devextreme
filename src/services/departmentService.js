@@ -1,22 +1,65 @@
-// Department Members Service - Quản lý danh sách thành viên department trong localStorage
-const DEPT_MEMBERS_KEY = 'deptMembers';
+import axios from 'axios';
 
-export const loadDeptMembers = (deptName) => {
-  try {
-    const stored = localStorage.getItem(DEPT_MEMBERS_KEY);
-    if (stored) {
-      const all = JSON.parse(stored);
-      return all[deptName] || [];
-    }
-  } catch (e) { /* ignore */ }
-  return [];
-};
+const API_URL = 'http://localhost:3001/api';
 
-export const saveDeptMembers = (deptName, memberIds) => {
-  try {
-    const stored = localStorage.getItem(DEPT_MEMBERS_KEY);
-    const all = stored ? JSON.parse(stored) : {};
-    all[deptName] = memberIds;
-    localStorage.setItem(DEPT_MEMBERS_KEY, JSON.stringify(all));
-  } catch (e) { /* ignore */ }
-};
+// =============================================
+// DEPARTMENTS (shared)
+// =============================================
+
+// Load all departments
+export async function loadDepartments() {
+  const res = await axios.get(`${API_URL}/department`);
+  return res.data;
+}
+
+// Load department info by name
+export async function loadDepartmentByName(deptName) {
+  const res = await axios.get(`${API_URL}/department/${encodeURIComponent(deptName)}`);
+  return res.data;
+}
+
+// =============================================
+// DEPT INFO MEMBERS (for DepartmentInfoPage)
+// Table: dept_info_members
+// =============================================
+
+export async function loadDeptInfoMembers(deptName) {
+  const res = await axios.get(`${API_URL}/dept-info-members/${encodeURIComponent(deptName)}`);
+  return res.data;
+}
+
+export async function addDeptInfoMember(deptName, userId) {
+  const res = await axios.post(`${API_URL}/dept-info-members`, {
+    department_name: deptName,
+    user_id: userId
+  });
+  return res.data;
+}
+
+export async function removeDeptInfoMember(deptName, userId) {
+  const res = await axios.delete(`${API_URL}/dept-info-members/${encodeURIComponent(deptName)}/${userId}`);
+  return res.data;
+}
+
+// =============================================
+// DEPARTMENT MEMBERS (for DepartmentMembersPage)
+// Table: department_members
+// =============================================
+
+export async function loadDeptMembers(deptName) {
+  const res = await axios.get(`${API_URL}/department-members/${encodeURIComponent(deptName)}`);
+  return res.data;
+}
+
+export async function addDeptMember(deptName, userId) {
+  const res = await axios.post(`${API_URL}/department-members`, {
+    department_name: deptName,
+    user_id: userId
+  });
+  return res.data;
+}
+
+export async function removeDeptMember(deptName, userId) {
+  const res = await axios.delete(`${API_URL}/department-members/${encodeURIComponent(deptName)}/${userId}`);
+  return res.data;
+}

@@ -1,28 +1,25 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import '../styles/MainPage.css';
 import UserProfilesPage from './UserProfilesPage';
 import DepartmentInfoPage from './DepartmentInfoPage';
 import DepartmentMembersPage from './DepartmentMembersPage';
+import { loadDepartmentByName } from '../services/departmentService';
 
 function MainPage({ user, onLogout, onUserUpdate }) {
   const [selectedTab, setSelectedTab] = useState('profiles');
+  const [deptInfo, setDeptInfo] = useState({});
 
-  const departmentInfo = {
-    'IT Department': {
-      code: 'IT-001',
-      headcount: 15,
-      budget: '$500,000',
-      description: 'Manages all IT infrastructure and systems'
-    },
-    'Sales Department': {
-      code: 'SALES-001',
-      headcount: 20,
-      budget: '$1,000,000',
-      description: 'Responsible for sales and customer relations'
+  // Load department info from Supabase
+  useEffect(() => {
+    if (user.department) {
+      loadDepartmentByName(user.department)
+        .then(data => setDeptInfo(data))
+        .catch(err => {
+          console.error('Failed to load department info:', err);
+          setDeptInfo({});
+        });
     }
-  };
-
-  const deptInfo = departmentInfo[user.department] || {};
+  }, [user.department]);
 
   return (
     <div className="main-container">

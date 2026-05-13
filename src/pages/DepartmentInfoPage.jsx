@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { loadUserProfiles } from '../services/userProfileService';
-import { loadDeptMembers, saveDeptMembers } from '../services/departmentService';
+import { loadDeptInfoMembers, addDeptInfoMember, removeDeptInfoMember } from '../services/departmentService';
 import '../styles/MainPage.css';
 
 function DepartmentInfoPage({ user, deptInfo }) {
@@ -10,16 +10,27 @@ function DepartmentInfoPage({ user, deptInfo }) {
   const [searchText, setSearchText] = useState('');
 
   useEffect(() => {
-    const ids = loadDeptMembers(user.department);
-    setMemberIds(ids);
-    setAllUsers(loadUserProfiles());
+    loadData();
   }, [user.department]);
 
   useEffect(() => {
     if (showPopup) {
-      setAllUsers(loadUserProfiles());
+      loadUserProfiles().then(setAllUsers).catch(console.error);
     }
   }, [showPopup]);
+
+  const loadData = async () => {
+    try {
+      const [ids, users] = await Promise.all([
+        loadDeptInfoMembers(user.department),
+        loadUserProfiles()
+      ]);
+      setMemberIds(ids);
+      setAllUsers(users);
+    } catch (error) {
+      console.error('Failed to load department data:', error);
+    }
+  };
 
   const members = allUsers.filter((u) => memberIds.includes(u.id));
 
@@ -36,17 +47,27 @@ function DepartmentInfoPage({ user, deptInfo }) {
       );
     });
 
-  const handleAdd = (userId) => {
-    const newIds = [...memberIds, userId];
-    setMemberIds(newIds);
-    saveDeptMembers(user.department, newIds);
+  const handleAdd = async (userId) => {
+    try {
+      await addDeptInfoMember(user.department, userId);
+      const newIds = [...memberIds, userId];
+      setMemberIds(newIds);
+    } catch (error) {
+      console.error('Failed to add member:', error);
+      alert('Failed to add member');
+    }
   };
 
-  const handleRemove = (userId) => {
+  const handleRemove = async (userId) => {
     if (!window.confirm('Remove this member from department?')) return;
-    const newIds = memberIds.filter((id) => id !== userId);
-    setMemberIds(newIds);
-    saveDeptMembers(user.department, newIds);
+    try {
+      await removeDeptInfoMember(user.department, userId);
+      const newIds = memberIds.filter((id) => id !== userId);
+      setMemberIds(newIds);
+    } catch (error) {
+      console.error('Failed to remove member:', error);
+      alert('Failed to remove member');
+    }
   };
 
   return (

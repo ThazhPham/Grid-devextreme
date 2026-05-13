@@ -1,18 +1,19 @@
 import { useState } from 'react';
+import axios from 'axios';
 import '../styles/LoginPage.css';
 
 function LoginPage({ onLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
     // Simple validation
-    if ( username.trim() === '' && password.trim() === '') {
+    if (username.trim() === '' && password.trim() === '') {
       setError('Please fill in all fields');
       return;
     }
@@ -25,32 +26,23 @@ function LoginPage({ onLogin }) {
       return;
     }
 
-    // Mock user data - trong thực tế sẽ gọi API
-    const mockUsers = {
-      'admin': {
-        id: 1,
-        username: 'admin',
-        fullName: 'Nguyễn Văn Trỗi',
-        department: 'IT Department',
-        position: 'System Administrator',
-        email: 'admin@company.com'
-      },
-      'user': {
-        id: 2,
-        username: 'user',
-        fullName: 'Trần Văn Giàu',
-        department: 'Sales Department',
-        position: 'Sales Executive',
-        email: 'user@company.com'
-      }
-    };
+    // Password check (simple demo: password = 123)
+    if (password !== '123') {
+      setError('Invalid password. Try password: 123');
+      return;
+    }
 
-    if (mockUsers[username] && password === '123') {
+    // Login via API - find user by username in Supabase
+    setLoading(true);
+    try {
+      const res = await axios.post('http://localhost:3001/api/login', { username: username.trim() });
       alert('Login successful!');
-      onLogin(mockUsers[username]);
-    } else {
-      setError('Invalid username or password. Try: admin/123 or user/123');
-    };
+      onLogin(res.data);
+    } catch (err) {
+      setError('Invalid username. User not found in database.');
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <div className="login-container">
@@ -84,16 +76,15 @@ function LoginPage({ onLogin }) {
           </div>
 
           {error && <div className="error-message">{error}</div>}
-          
 
-          <button type="submit" className="login-btn">
-            Login
+
+          <button type="submit" className="login-btn" disabled={loading}>
+            {loading ? 'Logging in...' : 'Login'}
           </button>
 
           <div className="login-hint">
             <p><strong>Demo credentials:</strong></p>
-            <p>Username: admin | Password: 123</p>
-            <p>Username: user | Password: 123</p>
+            <p>Username: (any user in database) | Password: 123</p>
           </div>
         </form>
       </div>

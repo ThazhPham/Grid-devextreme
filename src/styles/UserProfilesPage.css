@@ -85,6 +85,11 @@
   box-shadow: none !important;
 }
 
+.dx-datagrid .dx-header-row {
+  background-color: rgb(0, 170, 255) !important;
+  color:whitesmoke !important;
+}
+
 .grid-container .dx-datagrid-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;

@@ -379,11 +379,11 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
   // =========================
   // LOAD USERS
   // =========================
-  const loadUsers = useCallback(() => {
+  const loadUsers = useCallback(async () => {
     setLoading(true);
 
     try {
-      const data = loadUserProfiles();
+      const data = await loadUserProfiles();
       setUsers(data);
     } catch (error) {
       console.error(error);
@@ -396,7 +396,7 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
   // =========================
   // INSERT
   // =========================
-  const handleRowInserting = (e) => {
+  const handleRowInserting = async (e) => {
     const username = e.data.username?.trim();
     const email = e.data.email?.trim();
 
@@ -437,15 +437,15 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
     }
 
     // Insert
-    addUserProfile(e.data);
+    await addUserProfile(e.data);
 
-    loadUsers();
+    await loadUsers();
   };
 
   // =========================
   // UPDATE
   // =========================
-  const handleRowUpdated = (e) => {
+  const handleRowUpdated = async (e) => {
     const newUsername = e.data.username?.trim();
     const newPhone = e.data.phone?.trim();
     const newEmail = e.data.email?.trim();
@@ -476,7 +476,7 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
     }
 
     // Update
-    updateUserProfile(e.key, e.data);
+    await updateUserProfile(e.key, e.data);
 
     // Update current user
     if (
@@ -490,15 +490,15 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
       });
     }
 
-    loadUsers();
+    await loadUsers();
   };
 
   // =========================
   // DELETE
   // =========================
-  const handleRowRemoved = (e) => {
-    deleteUserProfile(e.key);
-    loadUsers();
+  const handleRowRemoved = async (e) => {
+    await deleteUserProfile(e.key);
+    await loadUsers();
   };
 
   // =========================
@@ -511,8 +511,8 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
   // =========================
   // EXPORT
   // =========================
-  const handleExport = () => {
-    exportUserProfiles();
+  const handleExport = async () => {
+    await exportUserProfiles();
     alert('Exported successfully!');
   };
 
@@ -545,7 +545,7 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
   // =========================
   // DELETE SELECTED
   // =========================
-  const handleDeleteSelected = () => {
+  const handleDeleteSelected = async () => {
     if (!selectedRows.length) return;
 
     if (
@@ -553,13 +553,13 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
         `Delete ${selectedRows.length} users?`
       )
     ) {
-      selectedRows.forEach((id) =>
-        deleteUserProfile(id)
-      );
+      for (const id of selectedRows) {
+        await deleteUserProfile(id);
+      }
 
       setSelectedRows([]);
 
-      loadUsers();
+      await loadUsers();
     }
   };
 
@@ -607,7 +607,7 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
         <UserEditForm
           user={editingUser}
           departments={departments}
-          onSave={(updatedData) => {
+          onSave={async (updatedData) => {
             // Validate trùng
             const usernameExists = users.some((u) => {
               if (u.id === updatedData.id) return false;
@@ -651,13 +651,13 @@ function UserProfilesPage({ currentUser, onUserUpdated }) {
               return;
             }
             // Lưu
-            updateUserProfile(updatedData.id, updatedData);
+            await updateUserProfile(updatedData.id, updatedData);
             // Update current user nếu sửa chính mình
             if (currentUser && updatedData.id === currentUser.id && onUserUpdated) {
               onUserUpdated({ ...currentUser, ...updatedData });
             }
             setEditingUser(null);
-            loadUsers();
+            await loadUsers();
             alert('Saved successfully!');
           }}
           onCancel={() => setEditingUser(null)}

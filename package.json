@@ -10,11 +10,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.105.4",
     "axios": "^1.16.0",
     "cors": "^2.8.6",
     "devextreme": "^25.2.7",
     "devextreme-react": "^25.2.7",
     "express": "^5.2.1",
+    "openai": "^6.37.0",
+    "py": "^0.0.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router-dom": "^7.15.0"
